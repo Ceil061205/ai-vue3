@@ -48,6 +48,8 @@ const rules = {
     ]
 }
 
+const router = useRouter()
+
 const handleBackHome = () => {
     router.push('/')
 }
@@ -56,8 +58,6 @@ const handleBackHome = () => {
 const handleRegister = () => {
     router.push('/auth/register')
 }
-
-const router = useRouter()
 // 登录
 const handleLogin = async (formEl) => {
     if (!formEl) {

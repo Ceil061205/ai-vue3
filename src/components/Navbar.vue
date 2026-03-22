@@ -9,7 +9,7 @@
         <div class="flex-box">
             <el-dropdown @click="handleCommon">
                 <div class="flex-box">
-                    <el-avatar src="@/assets/logo.png" size="medium"></el-avatar>
+                    <el-avatar src="@/assets/logo.png" size="small"></el-avatar>
                     <p class="user-name">admin</p>
                     <el-icon><ArrowDown /></el-icon>
                 </div>

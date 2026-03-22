@@ -16,7 +16,7 @@
         </el-row>
         <el-row>
             <el-button type="primary" @click="handleSearch">查询</el-button>
-            <el-button type="reset" @click="handleReset(ruleFormRef)">重置</el-button>
+            <el-button type="default" @click="handleReset(ruleFormRef)">重置</el-button>
         </el-row>
     </el-form>
 </template>

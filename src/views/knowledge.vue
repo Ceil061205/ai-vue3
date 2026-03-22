@@ -2,8 +2,7 @@
     <div>
         <PageHead title="知识文字">
             <template #buttons>
-                <el-button type="primary">新增</el-button>
-                <el-button type="primary">编辑</el-button>
+                <el-button type="primary" @click="handleEdit({})">新增</el-button>
             </template>
         </PageHead>
         <TableSearch :formItem="form" @search="handleSearch"></TableSearch>
@@ -26,10 +25,10 @@
             </el-table-column>
             <el-table-column prop="authorName" label="作者" width="150" />
             <el-table-column prop="readCount" label="阅读量" width="150" />
-            <el-table-column prop="publishedAt" label="发布时间" width="200" />
+            <el-table-column prop="updatedAt" label="发布时间" width="200" />
             <el-table-column label="操作" width="240">
                 <template #default="scope" fixed="right">
-                    <el-button type="primary" text>编辑</el-button>
+                    <el-button @click="handleEdit(scope.row)" type="primary" text>编辑</el-button>
                     <el-button v-if="scope.row.status === 0 || scope.row.status === 2" type="success" text>发布</el-button>
                     <el-button v-if="scope.row.status === 1" type="warning" text>下线</el-button>
                     <el-button type="danger" text>删除</el-button>
@@ -37,19 +36,44 @@
             </el-table-column>
         </el-table>
         <el-pagination
+            style="margin-top: 10px;"
             :page-size="pagination.size"
             :pager-count="11"
             layout="prev, pager, next"
             :total="pagination.total"
             @change="handleChange"
         />
+        <ArticleDialog v-model:modelValue="dialogVisible" :article="currentArticle" :categories="categories" @success="handleSuccess"/>
     </div>
 </template>
 <script setup>
+import ArticleDialog from '@/components/ArticleDialog.vue'
 import PageHead from '@/components/PageHead.vue'
 import TableSearch from '@/components/TableSearch.vue'
 import { categoryTree, articlePage } from '@/api/admin'
 import { onMounted, reactive, ref } from 'vue'
+import { getArticleDetail } from '@/api/admin'
+
+// 文章详情弹窗
+const dialogVisible = ref(false)
+// 文章详情弹窗成功回调
+const handleSuccess = () => {
+    handleSearch()
+}
+const currentArticle = ref(null)
+// 编辑文章 —— 修复版
+const handleEdit = (row) => {
+  if (!row.id) {
+    currentArticle.value = null; // 新增清空
+    dialogVisible.value = true;
+  } else {
+    getArticleDetail(row.id).then(res => {
+        currentArticle.value = res; 
+        dialogVisible.value = true;   
+    })
+  }
+}
+
 
 const form = [
     { comp: 'input', prop: 'title', label: '文章标题', placeholder: '请输入文章标题' },
