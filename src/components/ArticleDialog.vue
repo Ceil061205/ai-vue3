@@ -52,7 +52,7 @@
 <script setup>
 import { ref, reactive, computed, nextTick, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { uploadFile, createArticle, getArticleDetail } from '@/api/admin'
+import { uploadFile, createArticle, updateArticle } from '@/api/admin'
 import { fileBaseUrl } from '@/config'
 import RichTextEditor from '@/components/RichTextEditor.vue'
 console.log('我被创建了')
@@ -196,14 +196,18 @@ const handleSubmit = () => {
         }
         delete submitData.tagArray
 
-        createArticle(submitData).then(res => {
-            if (res.code === 200) {
-                ElMessage.success('文章创建成功')
+        if (!isEdit.value) {
+            submitData.id = null;
+            createArticle(submitData).then(res => {
                 loading.value = false
-                dialogVisible.value = false
                 emit('success')
-            }
-        })
+            })
+        } else {
+            updateArticle(props.article.id, submitData).then(res => {
+                loading.value = false
+                emit('success')
+            })
+        }
     })
 }
 

@@ -29,9 +29,9 @@
             <el-table-column label="操作" width="240">
                 <template #default="scope" fixed="right">
                     <el-button @click="handleEdit(scope.row)" type="primary" text>编辑</el-button>
-                    <el-button v-if="scope.row.status === 0 || scope.row.status === 2" type="success" text>发布</el-button>
-                    <el-button v-if="scope.row.status === 1" type="warning" text>下线</el-button>
-                    <el-button type="danger" text>删除</el-button>
+                    <el-button @click="handlePublish(scope.row)" v-if="scope.row.status === 0 || scope.row.status === 2" type="success" text>发布</el-button>
+                    <el-button @click="handleUnpublish(scope.row)" v-if="scope.row.status === 1" type="warning" text>下线</el-button>
+                    <el-button @click="handleDelete(scope.row)" type="danger" text>删除</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -50,14 +50,16 @@
 import ArticleDialog from '@/components/ArticleDialog.vue'
 import PageHead from '@/components/PageHead.vue'
 import TableSearch from '@/components/TableSearch.vue'
-import { categoryTree, articlePage } from '@/api/admin'
+import { categoryTree, articlePage, changeArticleStatus, deleteArticle } from '@/api/admin'
 import { onMounted, reactive, ref } from 'vue'
 import { getArticleDetail } from '@/api/admin'
+import { ElMessageBox, ElMessage } from 'element-plus'
 
 // 文章详情弹窗
 const dialogVisible = ref(false)
 // 文章详情弹窗成功回调
 const handleSuccess = () => {
+    dialogVisible.value = false
     handleSearch()
 }
 const currentArticle = ref(null)
@@ -117,6 +119,59 @@ const categoryMap = reactive({})
 const categories = ref([])
 // 列表数据
 const tableData = ref([])
+
+const handlePublish = (row) => {
+    ElMessageBox.confirm(
+        `确认发布文章${row.title}吗？`,
+        '确认',
+        {
+            confirmButtonText: '确定发布',
+            cancelButtonText: '取消',
+            type: 'info'
+        }
+    ).then(() => {
+        changeArticleStatus(row.id, { status: 1 }).then(res => {
+            ElMessage.success('文章发布成功')
+            handleSearch()
+        })
+    })
+
+}
+
+const handleUnpublish = (row) => {
+    ElMessageBox.confirm(
+        `确认下线文章${row.title}吗？`,
+        '确认',
+        {
+            confirmButtonText: '确定下线',
+            cancelButtonText: '取消',
+            type: 'warning'
+        }
+    ).then(() => {
+        changeArticleStatus(row.id, { status: 2 }).then(res => {
+            ElMessage.success('下线成功')
+            handleSearch()
+        })
+    })
+
+}
+
+const handleDelete = (row) => {
+    ElMessageBox.confirm(
+        `确认删除文章${row.title}吗？`,
+        '确认',
+        {
+            confirmButtonText: '确定删除',
+            cancelButtonText: '取消',
+            type: 'danger'
+        }
+    ).then(() => {
+        deleteArticle(row.id).then(res => {
+            ElMessage.success('删除成功')
+            handleSearch()
+        })
+    })
+}
 
 onMounted(async () => {
     const data = await categoryTree()
