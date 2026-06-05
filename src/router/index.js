@@ -6,6 +6,7 @@ import AuthLayout from '@/components/AuthLayout.vue'
 const backendRoutes = [
     {
         path: '/back',
+        redirect: '/back/dashboard',
         component: BackEndLayout,
         children: [
             {
@@ -68,4 +69,32 @@ const router = createRouter({
     history: createWebHistory(),
     routes: backendRoutes,
 })
+
+// 路由守卫
+router.beforeEach((to, from, next) => {
+   const token = localStorage.getItem('token')
+// 如果有token
+   if (token) {
+    const userInfo = JSON.parse(localStorage.getItem('userInfo'))
+    const userType = userInfo.userType
+       if (userType == 2) {
+        if (to.path.startsWith('/back')) {
+            next()
+        } else {
+            next({ path: '/back/dashboard' })
+        } 
+        if(userType != 2) {
+
+        }
+       }
+   } else {
+    if (to.path.startsWith('/back')) {
+        // 如果是后台路由，重定向到登录页
+        next('/auth/login')
+    } else {
+        next()
+    }
+   }
+})
+
 export default router
